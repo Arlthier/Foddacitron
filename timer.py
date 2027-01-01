@@ -14,9 +14,10 @@ tamanho_maximo = 300
 tempo_de_tela = 5
 margem = 20
 
-pasta = pathlib(sys.executable if getattr(sys, "frozen", False) else __file__).resolve().parent
-pasta_audios = pasta  / "sons"
-pasta_png = pasta / "imagem"
+packed = getattr(sys, "frozen", False)
+pasta = pathlib.Path(sys.executable if getattr(sys, "frozen", False) else __file__).resolve().parent
+pasta_audios = pasta  / "audio"
+pasta_imagem = pasta / "imagem"
 
 def ler_tempo(texto):
     texto = texto.lower().strip()
@@ -60,13 +61,13 @@ def carrega_imagem(caminho):
 
 def alerta():
     som = sorte(pasta_audios, {".mp3", ".wav", ".ogg", ".flac"})
-    imagem = sorte(pasta_png, {".png", ".gif", ".jpg", ".jpeg"})
+    imagem = sorte(pasta_imagem, {".png", ".gif", ".jpg", ".jpeg"})
 
     processo  = play(som) if som else None
     if not som:
-        print("coloque audios na pasta {audios}")
+        print(f"coloque audios na pasta {pasta_audios}")
     if not imagem:
-        print("coloque a imagem na pasta {imagem}")
+        print(f"coloque a imagem na pasta {imagem}")
         if processo:
                 processo.wait()
         return
@@ -113,7 +114,7 @@ def main():
         alerta()
     except KeyboardInterrupt:
         print("\ncancelado")
-        
+
 
 if __name__ == "__main__":
     main()
