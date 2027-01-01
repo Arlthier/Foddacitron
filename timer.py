@@ -9,14 +9,14 @@ import os
 import tkinter as tk
 import pathlib
 
-tempo_padrao = "20m"
+tempo_padrao = "10s"
 tamanho_maximo = 300
-tempo_de_tela = 5
+tempo_de_tela = 3
 margem = 20
 
 packed = getattr(sys, "frozen", False)
 pasta = pathlib.Path(sys.executable if getattr(sys, "frozen", False) else __file__).resolve().parent
-pasta_audios = pasta  / "audio"
+pasta_audios = pasta  / "audios"
 pasta_imagem = pasta / "imagem"
 
 def ler_tempo(texto):
@@ -43,19 +43,19 @@ def play(som):
     return None
 
 def sorte(pasta, extensoes):
-    pasta.mkdir(exist=True)
+    pasta.mkdir(exist_ok=True)
     arquivos = [a for a in pasta.iterdir() if a.suffix.lower() in extensoes]
     return random.choice(arquivos) if arquivos else None
 
 def carrega_imagem(caminho):
     try:
-        from PIL import image, ImageTk
+        from PIL import Image, ImageTk
     except ImportError:
         img = tk.PhotoImage(file=str(caminho))
         maximo = max(img.width(), img.height())
         fator = -(-maximo // tamanho_maximo)
         return img.subsample(fator) if fator > 1 else img
-    img = image.open(caminho)
+    img = Image.open(caminho)
     img.thumbnail((tamanho_maximo, tamanho_maximo))
     return ImageTk.PhotoImage(img)
 
@@ -67,7 +67,7 @@ def alerta():
     if not som:
         print(f"coloque audios na pasta {pasta_audios}")
     if not imagem:
-        print(f"coloque a imagem na pasta {imagem}")
+        print(f"coloque a imagem na pasta {pasta_imagem}")
         if processo:
                 processo.wait()
         return
